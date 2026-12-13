@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Harborfield Venue Hours (test peer)</title>
+<link rel="stylesheet" href="venue.css">
+<link rel="alternate" type="application/json" href="agent-manifest.json" title="Venue Hours agent manifest">
+</head>
+<body>
+<main>
+<h1>Harborfield Venue Hours (test peer)</h1>
+<p>A separate peer site for the AidRoute demo. It publishes synthetic opening hours for fictional Harborfield venues as a declarative agent network. No code from this site runs anywhere: a caller such as AidRoute asks its user for consent, downloads the two JSON files below over CORS, and runs the network in its own browser with its own router.</p>
+<ul>
+<li><a href="agent-manifest.json">agent-manifest.json</a>: network <code>harborfield_venue_hours</code>, front man <code>venue_hours_agent</code>, purpose <code>venue-hours-lookup</code></li>
+<li><a href="venue_hours.network.json">venue_hours.network.json</a>: the network and its published hours table</li>
+<li><a href="links.json">links.json</a>: this peer links to no further networks</li>
+</ul>
+<h2>What callers get back</h2>
+<ul>
+<li><code>V-MUSEUM</code>: hours, cited <code>VH-MUSEUM-2026W50</code></li>
+<li><code>V-BANDSTAND</code>: refused, <code>not_published</code> (the operator has not published hours to agents)</li>
+<li>Any other venue: refused, <code>not_found</code></li>
+</ul>
+<p>Callers send nothing to this site except two plain file requests: no venue ID, route, access needs, cookies or keys. All data here is invented.</p>
+</main>
+</body>
+</html>

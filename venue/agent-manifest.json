@@ -1,0 +1,74 @@
+{
+  "brand": "Harborfield Venue Hours (test peer)",
+  "about": {
+    "version": "0.2.1",
+    "description": "Separate peer site that publishes a declarative agent network of synthetic opening hours for fictional Harborfield venues. Callers run it in their own browser after the user consents to this origin and purpose.",
+    "synthetic_data": true,
+    "personal_data": "none"
+  },
+  "networks": [
+    {
+      "name": "harborfield_venue_hours",
+      "front_man": "venue_hours_agent",
+      "hocon": "./venue_hours.network.json",
+      "description": "Declarative venue opening-hours lookup with structured refusals.",
+      "tags": [
+        "venue-hours",
+        "peer",
+        "synthetic-data"
+      ],
+      "sample_queries": [
+        "When is the Maritime Museum open?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "default": "builtin_deterministic",
+    "byok": "none",
+    "project_key": false,
+    "peer_override": false
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "callers": [
+      "*"
+    ],
+    "purposes": [
+      "venue-hours-lookup"
+    ],
+    "consent": "explicit_user_origin_purpose",
+    "sly_data": "deny_by_default",
+    "max_depth": 1
+  },
+  "agent_mcp": {
+    "enabled": false,
+    "note": "Static JSON only. No server code runs for callers."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "harborfield_venue_hours",
+        "front_man": "venue_hours_agent",
+        "aliases": [
+          "harborfield_venue_hours",
+          "venue_hours_agent"
+        ],
+        "url": "harborfield_venue_hours"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "static": true,
+    "backend": false,
+    "cors": "Access-Control-Allow-Origin: * on every file",
+    "build": "serve the venue/ folder as its own site"
+  }
+}

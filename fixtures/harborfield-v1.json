@@ -1,0 +1,55 @@
+{
+  "fixtureId": "harborfield-v1",
+  "version": "1.0.0",
+  "synthetic": true,
+  "disclaimer": "SYNTHETIC FIXTURE. Harborfield is a fictional city. Every place, lift, crossing, closure and opening hour in this file is invented test data. Do not use it for real-world navigation.",
+  "personalData": "none",
+  "units": "metres",
+  "crossingGrades": {
+    "A": "Signalised, audible and tactile signals, dropped kerbs",
+    "B": "Signalised, dropped kerbs, no audible signal",
+    "C": "Uncontrolled crossing"
+  },
+  "nodes": [
+    { "id": "N-STATION", "name": "Central Station", "x": 40, "y": 190 },
+    { "id": "N-QUAY", "name": "Quay Plaza", "x": 130, "y": 190 },
+    { "id": "N-BRIDGE-W", "name": "Footbridge West", "x": 190, "y": 110 },
+    { "id": "N-BRIDGE-E", "name": "Footbridge East", "x": 285, "y": 110 },
+    { "id": "N-MUSEUM", "name": "Maritime Museum", "x": 385, "y": 110 },
+    { "id": "N-MARKET", "name": "Old Market", "x": 185, "y": 250 },
+    { "id": "N-PARK", "name": "Lantern Park", "x": 310, "y": 240 },
+    { "id": "N-LIBRARY", "name": "Harborfield Library", "x": 170, "y": 35 },
+    { "id": "N-OBSERVATORY", "name": "Gull Point Observatory", "x": 355, "y": 30 }
+  ],
+  "segments": [
+    { "id": "S-STATION-QUAY", "from": "N-STATION", "to": "N-QUAY", "lengthM": 120, "stepFree": true, "surface": "level paving" },
+    { "id": "S-QUAY-BRIDGE-STAIRS", "from": "N-QUAY", "to": "N-BRIDGE-W", "lengthM": 60, "stepFree": false, "surface": "stone stairs", "note": "22 steps" },
+    { "id": "S-QUAY-BRIDGE-LIFT", "from": "N-QUAY", "to": "N-BRIDGE-W", "lengthM": 80, "stepFree": true, "surface": "lift and ramp", "liftId": "L-BRIDGE-W" },
+    { "id": "S-BRIDGE-SPAN", "from": "N-BRIDGE-W", "to": "N-BRIDGE-E", "lengthM": 90, "stepFree": true, "surface": "level deck" },
+    { "id": "S-BRIDGE-MUSEUM-LIFT", "from": "N-BRIDGE-E", "to": "N-MUSEUM", "lengthM": 110, "stepFree": true, "surface": "lift and level paving", "liftId": "L-BRIDGE-E" },
+    { "id": "S-QUAY-MARKET", "from": "N-QUAY", "to": "N-MARKET", "lengthM": 140, "stepFree": true, "surface": "level paving", "crossingId": "X-QUAY-ROAD" },
+    { "id": "S-MARKET-PARK", "from": "N-MARKET", "to": "N-PARK", "lengthM": 210, "stepFree": true, "surface": "level paving", "crossingId": "X-MARKET-ST" },
+    { "id": "S-PARK-MUSEUM", "from": "N-PARK", "to": "N-MUSEUM", "lengthM": 190, "stepFree": true, "surface": "firm compacted gravel" },
+    { "id": "S-STATION-LIBRARY", "from": "N-STATION", "to": "N-LIBRARY", "lengthM": 150, "stepFree": true, "surface": "level paving", "crossingId": "X-STATION-RD" },
+    { "id": "S-LIBRARY-MUSEUM", "from": "N-LIBRARY", "to": "N-MUSEUM", "lengthM": 300, "stepFree": true, "surface": "level paving" },
+    { "id": "S-MUSEUM-OBS-STEPS", "from": "N-MUSEUM", "to": "N-OBSERVATORY", "lengthM": 180, "stepFree": false, "surface": "cliff steps", "note": "64 cliff steps" },
+    { "id": "S-PARK-OBS-PATH", "from": "N-PARK", "to": "N-OBSERVATORY", "lengthM": 400, "stepFree": true, "surface": "sealed cliff path" }
+  ],
+  "lifts": [
+    { "id": "L-BRIDGE-W", "name": "Footbridge west lift", "status": "operational", "lastInspected": "2026-11-28" },
+    { "id": "L-BRIDGE-E", "name": "Footbridge east lift", "status": "operational", "lastInspected": "2026-11-28" }
+  ],
+  "crossings": [
+    { "id": "X-QUAY-ROAD", "name": "Quay Road crossing", "grade": "B" },
+    { "id": "X-MARKET-ST", "name": "Market Street crossing", "grade": "A" },
+    { "id": "X-STATION-RD", "name": "Station Road crossing", "grade": "C" }
+  ],
+  "closures": [
+    { "id": "C-LIBRARY-WORKS", "segmentId": "S-LIBRARY-MUSEUM", "reason": "resurfacing works", "since": "2026-12-01" },
+    { "id": "C-CLIFF-PATH", "segmentId": "S-PARK-OBS-PATH", "reason": "landslip on cliff path", "since": "2026-11-20" }
+  ],
+  "venues": [
+    { "id": "V-MUSEUM", "nodeId": "N-MUSEUM", "name": "Harborfield Maritime Museum" },
+    { "id": "V-BANDSTAND", "nodeId": "N-PARK", "name": "Lantern Park Bandstand" }
+  ]
+}

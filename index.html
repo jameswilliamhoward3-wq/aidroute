@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>AidRoute: checkable step-free routes (synthetic Harborfield demo)</title>
+<meta name="description" content="Open agentic web demo: a Planner Agent proposes accessible routes and a Verification Agent checks every cited ID. Fictional city, synthetic data, no backend.">
+<link rel="stylesheet" href="styles.css">
+<link rel="alternate" type="application/json" href="agent-manifest.json" title="AidRoute agent manifest">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site">
+  <div class="wrap">
+    <p class="brand">AidRoute <span class="ver">v0.2.1</span></p>
+    <p class="notice" role="note"><strong>Synthetic demo.</strong> Harborfield is a fictional city. Every place, lift, crossing, closure and opening hour is invented test data. No personal travel data is collected or stored.</p>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <h1>Step-free routes you can check</h1>
+  <p class="lede">A Planner Agent proposes a route through fictional Harborfield. A separate Verification Agent checks every cited ID against the published fixture. Nothing is selected until you confirm it, and a peer site is only contacted after you agree.</p>
+  <p id="boot-status" class="status" role="status">Loading the agent network…</p>
+  <p id="announcer" class="sr-only" role="status" aria-live="polite"></p>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="plan-h">
+      <h2 id="plan-h">Plan a route</h2>
+      <form id="plan-form" novalidate>
+        <label for="from">From</label>
+        <select id="from"></select>
+        <label for="to">To</label>
+        <select id="to"></select>
+        <fieldset>
+          <legend>Access needs</legend>
+          <label class="check"><input type="checkbox" id="stepfree" checked> Step-free only (no stairs or steps)</label>
+          <label for="grade">Road crossings at least</label>
+          <select id="grade">
+            <option value="A">Grade A: signals with sound and tactile cones</option>
+            <option value="B" selected>Grade B: signalised</option>
+            <option value="C">Grade C: any crossing</option>
+          </select>
+        </fieldset>
+        <fieldset>
+          <legend>Planner</legend>
+          <label class="check"><input type="radio" name="planner" value="builtin" checked> Built-in planner (no key needed)</label>
+          <label class="check"><input type="radio" name="planner" value="live" id="planner-live" disabled aria-describedby="byok-status"> Live browser agent (your own key)</label>
+        </fieldset>
+        <button type="submit" class="primary" disabled>Plan route</button>
+      </form>
+      <div class="sim">
+        <p id="sim-status" class="muted">Lift status: as published in the fixture.</p>
+        <button type="button" id="sim-clear" hidden>Clear simulated lift report</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="result-h">
+      <h2 id="result-h">Result</h2>
+      <div id="result"><p class="muted">No route planned yet. Try the guided tour below, or plan your own.</p></div>
+      <div id="venue-out"></div>
+      <figure class="map">
+        <svg id="map" viewBox="0 0 430 280" role="img" aria-labelledby="map-cap"></svg>
+        <figcaption id="map-cap">Schematic map of fictional Harborfield. Solid lines are step-free, dashed lines have steps, dotted red lines are closed, and the thick line is the current route. The text above is the full route description.</figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="tour-h">
+    <h2 id="tour-h">No-Key Guided Conformance Tour</h2>
+    <p>Five checks that run in your browser with the built-in planner. No account, key or server needed. Run them in order.</p>
+    <ol class="tour">
+      <li><button type="button" data-step="plan">Live planning</button><span>Central Station to the Maritime Museum, step-free, signalised crossings.</span></li>
+      <li><button type="button" data-step="lift">Lift closure reroute</button><span>A simulated report says the east footbridge lift is out of service.</span></li>
+      <li><button type="button" data-step="consent">Venue hours, with consent</button><span>Loads the Venue Hours peer network from its own site and runs it in this tab, only if you agree.</span></li>
+      <li><button type="button" data-step="refusal">Venue refusal</button><span>The peer declines: the bandstand has not published hours. Your route stays as it was.</span></li>
+      <li><button type="button" data-step="noroute">No suitable route</button><span>Gull Point Observatory has no step-free access today, and the app says so plainly.</span></li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="insp-intro-h">
+    <h2 id="insp-intro-h">Trust and Interop Inspector</h2>
+    <p>See the agent network this tab loaded, every cited ID the Verification Agent checked, and every request that left this tab for a peer site. Then try to break it: send the runtime a spoofed peer site and watch each attack get stopped.</p>
+    <button type="button" id="insp-open" class="primary" disabled>Open inspector</button>
+  </section>
+
+  <section class="panel" aria-labelledby="live-h">
+    <h2 id="live-h">Live Browser Agent (optional, your own key)</h2>
+    <p>Point the Planner Agent at any OpenAI-compatible chat completions endpoint that accepts browser requests. Your key stays in this tab's memory only. It is never saved, never put in the address bar, never given to peer networks (which run with your router but never see the key), and redacted from traces. Reloading forgets it. The model's answer still has to pass the Verification Agent.</p>
+    <form id="byok-form" autocomplete="off" novalidate>
+      <label for="byok-endpoint">Endpoint URL</label>
+      <input id="byok-endpoint" type="url" inputmode="url" spellcheck="false" placeholder="https://api.example.com/v1/chat/completions">
+      <label for="byok-model">Model</label>
+      <input id="byok-model" type="text" spellcheck="false" autocapitalize="off">
+      <label for="byok-key">API key</label>
+      <input id="byok-key" type="password" autocomplete="off" spellcheck="false">
+      <div class="row">
+        <button type="submit">Hold key in memory</button>
+        <button type="button" id="byok-forget">Forget key</button>
+      </div>
+    </form>
+    <p id="byok-status" class="status" role="status">No key held. The live agent is off.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="trace-h">
+    <h2 id="trace-h">Agent trace</h2>
+    <p>Every agent step, site action and peer exchange, with secrets redacted.</p>
+    <div class="row">
+      <button type="button" id="trace-show" aria-expanded="false" aria-controls="trace-out">Show trace</button>
+      <button type="button" id="trace-export">Download trace (JSON)</button>
+    </div>
+    <pre id="trace-out" tabindex="0" hidden aria-label="Agent trace"></pre>
+  </section>
+</main>
+
+<footer class="wrap site-foot" aria-label="About and machine-readable files">
+  <p>AidRoute 0.2.1, MIT licence. Machine-readable (MVP Profile 0.3):</p>
+  <ul class="links">
+    <li><a href="agent-manifest.json">Agent manifest</a></li>
+    <li><a href="aidroute.network.json">Agent network (HOCON JSON)</a></li>
+    <li><a href="links.json">Peer links</a></li>
+    <li><a href="venue/">Venue Hours peer</a></li>
+    <li><a href="fixtures/harborfield-v1.json">Synthetic fixture</a></li>
+  </ul>
+</footer>
+
+<dialog id="inspector" class="drawer" aria-labelledby="insp-h">
+  <div class="drawer-head">
+    <h2 id="insp-h">Trust and Interop Inspector</h2>
+    <button type="button" id="insp-close">Close</button>
+  </div>
+  <section aria-labelledby="insp-net-h">
+    <h3 id="insp-net-h">1. Agent network in this tab</h3>
+    <div id="insp-net"></div>
+  </section>
+  <section aria-labelledby="insp-cite-h">
+    <h3 id="insp-cite-h">2. Cited IDs in the last plan</h3>
+    <div id="insp-cite"></div>
+  </section>
+  <section aria-labelledby="insp-wire-h">
+    <h3 id="insp-wire-h">3. What left this tab for a peer</h3>
+    <div id="insp-wire"></div>
+  </section>
+  <section aria-labelledby="insp-attack-h">
+    <h3 id="insp-attack-h">4. Try to break it</h3>
+    <p class="small">Each attack serves a tampered copy of the venue peer from a pretend origin, <code>spoofed-peer.example</code>, inside this tab. Nothing goes over the network. Consent is granted for these runs, so the runtime has to stop them on its own.</p>
+    <button type="button" id="insp-attack" class="primary">Run spoofed-peer attacks</button>
+    <div id="insp-attack-out"></div>
+    <p id="insp-attack-status" class="small" role="status"></p>
+  </section>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-h" aria-describedby="confirm-body">
+  <h2 id="confirm-h"></h2>
+  <div id="confirm-body"></div>
+  <div class="row">
+    <button type="button" data-answer="no">Cancel</button>
+    <button type="button" data-answer="yes" class="primary">Confirm</button>
+  </div>
+</dialog>
+</body>
+</html>

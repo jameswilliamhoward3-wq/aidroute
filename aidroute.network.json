@@ -1,0 +1,235 @@
+{
+  "metadata": {
+    "name": "aidroute",
+    "version": "0.2.1",
+    "description": "Data-only agent network. The front man aidroute_planner proposes a step-free route using read-only website_* site actions; every proposal goes to evidence_closure_verifier, and only verified routes are shown or selectable. Private context (sly_data) is denied to peers by default.",
+    "tags": [
+      "accessibility",
+      "routing",
+      "verification",
+      "synthetic-data"
+    ],
+    "sample_queries": [
+      "Step-free route from Central Station to the Maritime Museum",
+      "Is there step-free access to Gull Point Observatory?",
+      "When is the Maritime Museum open?"
+    ]
+  },
+  "llm_config": {
+    "temperature": 0
+  },
+  "max_steps": 8,
+  "commondefs": {
+    "replacement_strings": {
+      "city": "the fictional city of Harborfield (synthetic test data)",
+      "grade_rule": "crossing grades rank A > B > C and must be at least minCrossingGrade"
+    },
+    "replacement_values": {}
+  },
+  "link_slots": {
+    "harborfield_venue_hours": {
+      "description": "Venue Hours peer network. Bound in links.json to a URL whose final path component is the network name (MVP Profile 0.3 section 3.2).",
+      "purpose": "venue-hours-lookup"
+    }
+  },
+  "tools": [
+    {
+      "name": "aidroute_planner",
+      "function": {
+        "description": "Plans an accessible walking route, or gives a grounded \"no suitable route\" answer, between two nodes of the synthetic Harborfield fixture.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to",
+            "constraints"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^N-[A-Z0-9]+(-[A-Z0-9]+)*$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^N-[A-Z0-9]+(-[A-Z0-9]+)*$"
+            },
+            "constraints": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "stepFree",
+                "minCrossingGrade"
+              ],
+              "properties": {
+                "stepFree": {
+                  "type": "boolean"
+                },
+                "minCrossingGrade": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "instructions": "You are the AidRoute Planner Agent for {city}. Plan an accessible walking route using ONLY ids from the provided graph. Respect constraints: if stepFree is true use only stepFree segments; never use closed segments or segments whose lift is not operational; {grade_rule}. Cite every node, segment, lift and crossing you use in \"citations\". If no compliant route exists return status \"no_route\" with blockers. Reply with a single JSON object matching the given JSON Schema, nothing else.",
+      "tools": [
+        "website_get_route_graph",
+        "website_get_status",
+        "website_get_user_constraints",
+        "evidence_closure_verifier",
+        "harborfield_venue_hours"
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        }
+      }
+    },
+    {
+      "name": "evidence_closure_verifier",
+      "function": {
+        "description": "Deterministic Evidence/Closure Verification Agent. Rejects any plan whose citations are not fixture IDs, whose path is broken, or which uses a closed segment, steps, an out-of-service lift or a crossing below the required grade. Re-checks every \"no route\" claim with an independent search.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "from",
+            "to",
+            "nodeIds",
+            "segmentIds",
+            "totalLengthM",
+            "citations",
+            "blockers",
+            "summary"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "route",
+                "no_route"
+              ]
+            },
+            "from": {
+              "type": "string",
+              "pattern": "^N-[A-Z0-9]+(-[A-Z0-9]+)*$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^N-[A-Z0-9]+(-[A-Z0-9]+)*$"
+            },
+            "nodeIds": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "pattern": "^N-[A-Z0-9]+(-[A-Z0-9]+)*$"
+              }
+            },
+            "segmentIds": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "pattern": "^S-[A-Z0-9]+(-[A-Z0-9]+)*$"
+              }
+            },
+            "totalLengthM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "citations": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(N|S|L|X|C|V)-[A-Z0-9]+(-[A-Z0-9]+)*$"
+              }
+            },
+            "blockers": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "reason"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(N|S|L|X|C|V)-[A-Z0-9]+(-[A-Z0-9]+)*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          }
+        }
+      },
+      "class": "aidroute.verify_plan",
+      "args": {
+        "citation_required": true,
+        "id_pattern": "^(N|S|L|X|C|V)-[A-Z0-9]+(-[A-Z0-9]+)*$",
+        "fixture": "./fixtures/harborfield-v1.json"
+      }
+    },
+    {
+      "name": "website_get_route_graph",
+      "function": {
+        "description": "Read-only: nodes, segments and venues of the synthetic Harborfield fixture.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      },
+      "toolbox": "website_get_route_graph"
+    },
+    {
+      "name": "website_get_status",
+      "function": {
+        "description": "Read-only: current lift statuses (including simulated outages), crossings and closures.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      },
+      "toolbox": "website_get_status"
+    },
+    {
+      "name": "website_get_user_constraints",
+      "function": {
+        "description": "Read-only: the access needs chosen on the page. Private context: never forwarded to peers.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      },
+      "toolbox": "website_get_user_constraints"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "aidroute",
+  "version": "0.2.1",
+  "description": "Open agentic web demo: verifiable step-free route planning for a fictional city (synthetic data, no backend).",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/conformance.test.mjs",
+    "test:interop": "node --test tests/two-origin-interop.test.mjs",
+    "build": "node scripts/build.mjs dist",
+    "serve": "python3 -m http.server 8000"
+  }
+}

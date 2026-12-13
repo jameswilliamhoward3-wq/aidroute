@@ -1,0 +1,6 @@
+# Used when venue/ is deployed as its own site (second origin).
+/*
+  Access-Control-Allow-Origin: *
+  Content-Security-Policy: default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff

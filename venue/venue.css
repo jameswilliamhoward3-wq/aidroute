@@ -1,0 +1,3 @@
+body { font: 1rem/1.6 system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; color: #1b2430; }
+a { color: #0b5f5a; display: inline-block; min-height: 24px; padding: .2rem 0; }
+:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }

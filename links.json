@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "aidroute": {
+      "harborfield_venue_hours": "./venue/harborfield_venue_hours"
+    }
+  }
+}

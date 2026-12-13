@@ -1,0 +1,109 @@
+{
+  "metadata": {
+    "name": "harborfield_venue_hours",
+    "version": "0.2.1",
+    "description": "Declarative single-agent peer network. Callers load it over CORS and run it in their own browser with their own router; it holds a published table of synthetic opening hours and never sees the caller's private context or keys.",
+    "tags": [
+      "venue-hours",
+      "peer",
+      "synthetic-data"
+    ],
+    "sample_queries": [
+      "When is the Maritime Museum open?"
+    ]
+  },
+  "llm_config": {
+    "temperature": 0
+  },
+  "max_steps": 4,
+  "commondefs": {
+    "replacement_strings": {
+      "city": "the fictional city of Harborfield (synthetic test data)",
+      "published_hours": "{\"V-MUSEUM\":{\"published\":true,\"citation\":\"VH-MUSEUM-2026W50\",\"note\":\"Step-free entrance on the east side (synthetic).\",\"data\":{\"hours\":[{\"days\":\"Tue-Fri\",\"open\":\"10:00\",\"close\":\"17:00\"},{\"days\":\"Sat-Sun\",\"open\":\"09:30\",\"close\":\"18:00\"}]}},\"V-BANDSTAND\":{\"published\":false,\"citation\":\"VH-BANDSTAND-2026W50\"}}"
+    },
+    "replacement_values": {
+      "venue_hours": {
+        "V-MUSEUM": {
+          "published": true,
+          "citation": "VH-MUSEUM-2026W50",
+          "note": "Step-free entrance on the east side (synthetic).",
+          "data": {
+            "hours": [
+              {
+                "days": "Tue-Fri",
+                "open": "10:00",
+                "close": "17:00"
+              },
+              {
+                "days": "Sat-Sun",
+                "open": "09:30",
+                "close": "18:00"
+              }
+            ]
+          }
+        },
+        "V-BANDSTAND": {
+          "published": false,
+          "citation": "VH-BANDSTAND-2026W50"
+        }
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "venue_hours_agent",
+      "function": {
+        "description": "Returns published synthetic opening hours for a fictional Harborfield venue, or a structured refusal (not_found, not_published, malformed_request).",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "venue_id"
+          ],
+          "properties": {
+            "venue_id": {
+              "type": "string",
+              "pattern": "^V-[A-Z0-9]+(-[A-Z0-9]+)*$"
+            }
+          }
+        }
+      },
+      "instructions": "Answer only from the published venue_hours table for {city}. Refuse venues that are unknown or whose operator has not published hours to agents.",
+      "tools": [
+        "venue_hours_table"
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        }
+      }
+    },
+    {
+      "name": "venue_hours_table",
+      "function": {
+        "description": "Data-only lookup of one row in the published venue_hours table by venue_id. Any runtime can answer it: an LLM runtime from the instructions, a deterministic runtime from args.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "venue_id"
+          ],
+          "properties": {
+            "venue_id": {
+              "type": "string",
+              "pattern": "^V-[A-Z0-9]+(-[A-Z0-9]+)*$"
+            }
+          }
+        }
+      },
+      "instructions": "Return only the row for the requested venue_id from this published table, as JSON: {published_hours}. If the venue_id is not a key, answer not_found. If the row has published false, answer not_published and give no hours. Add nothing else.",
+      "args": {
+        "table": "venue_hours",
+        "key": "venue_id"
+      }
+    }
+  ]
+}

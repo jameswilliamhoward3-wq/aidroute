@@ -1,0 +1,91 @@
+{
+  "brand": "AidRoute",
+  "about": {
+    "version": "0.2.1",
+    "description": "Browser-hosted accessible route planning demo for the fictional city of Harborfield. A Planner Agent proposes step-free routes; an Evidence/Closure Verification Agent checks every cited fixture ID before a route is shown. Synthetic data only.",
+    "synthetic_data": true,
+    "personal_data": "none"
+  },
+  "networks": [
+    {
+      "name": "aidroute",
+      "front_man": "aidroute_planner",
+      "hocon": "./aidroute.network.json",
+      "description": "Planner front man, deterministic evidence/closure verifier, read-only website_* site actions, and one consent-gated peer network.",
+      "tags": [
+        "accessibility",
+        "routing",
+        "verification",
+        "synthetic-data"
+      ],
+      "sample_queries": [
+        "Step-free route from Central Station to the Maritime Museum",
+        "Is there step-free access to Gull Point Observatory?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "default": "builtin_deterministic",
+    "byok": "optional_memory_only",
+    "project_key": false,
+    "peer_override": false
+  },
+  "allowed_peers": [
+    "./venue/"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "callers": [
+      "*"
+    ],
+    "purposes": [],
+    "consent": "explicit_user_origin_purpose",
+    "sly_data": "deny_by_default",
+    "max_depth": 2
+  },
+  "agent_mcp": {
+    "enabled": false,
+    "note": "Static site, no MCP server. Visiting browser agents call the same gated actions through window.aidrouteSiteActions."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "aidroute",
+        "front_man": "aidroute_planner",
+        "aliases": [
+          "aidroute",
+          "aidroute_planner"
+        ],
+        "url": "aidroute"
+      }
+    ],
+    "imports": [
+      {
+        "network": "aidroute",
+        "reference": "harborfield_venue_hours",
+        "links": "./links.json"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "static": true,
+    "backend": false,
+    "cors": "Access-Control-Allow-Origin: * on agent-manifest.json, links.json, *.network.json and /venue/*",
+    "build": "node scripts/build.mjs dist"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./runtime/site-actions.js",
+    "agentTools": [
+      "get_route_graph",
+      "get_status",
+      "get_user_constraints"
+    ]
+  }
+}
